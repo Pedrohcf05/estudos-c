@@ -1,0 +1,259 @@
+Fila:
+    - Uma coleção ordenada de itens (estrutura linear)
+    - Existem duas extremidades, head(início) e tail(fim)
+    - Itens são inseridos no fim da fila -> enQueue (insert)
+    - Itens são removidos no início da fila -> deQueue (delete)
+
+Fila - implementação estática:
+    - Utiliza um arranjo(array) de tamanho predefinido.
+    - Controlaremos a posição do elemento que está no início da fila.
+    - Controlaremos o número de elementos da fila.
+
+    Modelagem - fila estática:
+
+    #include <stdio.h>
+
+    #define MAX 50
+
+    #define true 1
+    #define false 0
+
+    typedef int bool;
+
+    typedef int TIPOCHAVE;
+
+    typedef struct {
+        TIPOCHAVE chave;
+
+    } REGISTRO;
+
+    typedef struct {
+        REGISTRO A[MAX];  <- array de tamanho predefinido e do tipo registro (que guarda a posição de um registro, A[0].chave = 10)
+        int inicio;
+        int nroElem;
+
+    } FILA;
+
+
+    Inicialização - implementação estática:
+
+        - Precisamos acertar o valor de nroElem (para indicar que não há nenhum elemento válido).
+        - Precisamos acertar o valor do campo início (índice do primeiro elemento válido).
+
+        void inicializarFila(FILA* f) {
+            
+            f->inicio = 0;  // '->' vá até a struct apontada por f e acesse este campo.
+                            // O campo inicio guarda o indice do array onde esta o primeiro elemento da fila, nesse caso indica que a posição inicial é A[0].
+
+            f->nroElem = 0; // O campo nroElem informa quantos elementos estão na fila. Como ela acabou de ser inicializada, o valor é 0. É isso que indica que ela está vazia.
+            
+        }
+
+    Retornar número de elementos: 
+        - Basta retornarmnos o valor do campo nroElem.
+
+        int tamanhoFila(FILA* f){
+            return f->nroElem;  // Pegue o nroElem da fila para a qual f aponta.
+
+        }
+    
+    Exibição/Impressão:
+        - Há nroElem válidos e o primeiro está na posição do inicio do arranjo.
+        - Após o elemento da última posição do arranho(MAX - 1) está o elemento da posição 0, trataremos o arranjo como se fosse circular.
+
+        void exibirFila(FILA* f) {
+            printf("Fila: \" ");
+            int i = f->inicio;  // recebe o primeiro elemento da array apontada por f.
+            for(int temp = 0; temp < f->nroElem; temp++){
+                printf("%i ", f->a[i].chave);  // exibe o elemento.
+                i = (i + 1) % MAX;      // Soma 1 ao i para ir ao proximo elemento e faz % MAX para quando chegar no final da fila retornar ao inicio.
+            }
+            printf("\"\n");
+        }
+
+
+    Inserção de um elemento (enQueue):
+        - O usuário passa como parametro um registro a ser inserido no final da fila.
+        - Se a fila não estiver cheia, precisamos:
+            - Identificar a posição no arranjo na qual o registro será inserido e inseri-lo lá.
+            - Alterar o valor do nroElem.
+
+        bool inserirElementoFila(FILA* f, REGISTRO reg) {
+            if(f->nroElem >= MAX) return false;
+            int posicao = (f->inicio + f->nroElem) % MAX;
+            f->A[posicao] = reg;
+            f->nroElem++;
+            return true;
+        }
+
+
+    Exclusão de um elemento (deQueue):
+        - O usuário solicita a exclusão do elemento do início da fila.
+        - Se a fila não estiver vazia:
+            - Iremos copiar esse elemento para um local indicado pelo usuário.
+            - Acertar o valor do campo nroElem.
+            - Acertar o valor do campo inicio.
+
+        bool excluirElementoFila(FILA* f; REGISTRO* reg){
+            if(f->nroElem == 0) return false;
+            *reg = f->A[f->inicio];
+            f->inicio = (f->inicio + 1) % MAX;
+            f->nroElem--;
+            return true;
+        }
+
+
+    Reinicialização:
+        - Para reinicializarmos essa estrutura basta chamar a função de Inicialização ou executar os mesmos comandos lá executados.
+
+        void reinicializarFila(FILA* f) {
+            inicializarFila(f);
+        } 
+
+        ou
+
+        void reicializarFila(FILA* f) {
+            f->inicio = 0;
+            f->nroElem = 0;
+        }
+
+
+    
+
+    Fila - implementação dinâmica:
+    - Alocaremos e desalocaremos memória para os elementos sob demanda.
+    - Cada elemento indicará quem é seu sucessor ( quem é o próximo da fila).
+    - Controlaremos os endereços dos elementos que estão no início e no fim da fila.
+
+    Modelagem - implementação dinâmica:
+
+        #include <stdio.h>
+        #include <stdlib.h>
+
+        #define MAX 50
+        #define true 1
+        #define false 0
+
+        typedef int bool;
+
+        typedef int TIPOCHAVE;
+
+        typedef struct {
+            TIPOCHAVE chave;
+            // outros camos...
+        } REGISTRO
+
+        typedef struc aux {
+            REGISTRO reg;
+            struct aux* prox;
+
+        } ELEMENTO;
+
+        typedef ELEMENTO* PONT;
+
+        typedef struct {
+            PONT inicio;
+            PONT fim;
+
+        } FILA;
+
+    
+    Inicialização - implementação dinâmica:
+
+        - Precisamos acertar o valor do campo inicio. (para indicar que não há nenhum elemento válido)
+        - Precisamos acertar o valor do campo fim. (para indicar que não há nenhum elemento válido)
+
+        void inicializarFila(FILA* f){
+            f->inicio = NULL;
+            f->fim = NULL;
+
+        }
+
+    
+    Retornar número de elementos:
+
+        - Já que não temos campo com número de elementos em implementação dinâmica, teremos que percorrer todos os elementos para contar quantos são.
+
+        int tamanho(FILA* f) {
+            PONT end = f->inicio;   // criando um ponteiro para percorrer a fila. Ele recebe o endereço do primeiro nó.
+            int tam = 0;
+            while(end != NULL){     // Enquanto end apontar para um nó, continue.
+                tam++;
+                end = end->prox;    // Vá até o nó que está em end, pegue o prox dele e guarde em end.
+            }
+            return tam;
+            }
+        
+
+    Exibir/Impressão:
+
+        - Para exibir os elementos da estrutura precisamos percorrer eles.
+        - Começamos no inicio da fila até o final.
+
+        void exibirFila(FILA* f) {
+            PONT end = f->inicio;   // criando um ponteiro para percorrer a fila. Ele recebe o endereço do primeiro nó.
+            printd("Fila: \" ");
+            while(end != NULL) {    // enquanto end apontar para um nó, continue.
+                printf("%i ", end->reg.chave);  // exibe o elemento do nó atual.
+                end = end->prox;    // avança para o próximo nó.
+
+            }
+            printf("\"\n");
+        }
+
+
+    Inserção de um elemento (enQueue):
+
+        - O usuário passa como parametro um registro para ser inserido na fila.
+            - Precisamos alocar memoria para este novo elemento.
+            - Colocá-lo após o último elemnto da fila.
+            - Alterar o valor do campo fim.
+            - Atenção: a fila pode estar vazia.
+
+        bool inserirElementoFila(FILA* f, REGISTRO reg) {
+            PONT novo = (PONT) malloc(sizeof(ELEMENTO));    // alocando memoria para o novo elemento.
+            if(novo == NULL) return false;                  // verificando se a alocação deu certo.
+            novo->reg = reg;                                // va ate o endereço apontado por novo e recebe o elemento que o usuário passou.
+            novo->prox = NULL;                              // o proximo endereço depois do novo e null
+            if(f->inicio == NULL) f->inicio = novo;         //Se a fila estiver vazia, o primeiro elemento é o do usuário.
+            else{
+                f->fim->prox = novo;                        //o último nó atual passa a apontar para o novo.
+            }
+            f->fim = novo;                                  // o endereço do fim passa a ser o endereço do novo elemento.
+            return true;
+        }
+
+
+    Exclusão de um elemento ( deQueue):
+        
+        - O usuário solicita a exclusão do elemento do inicio da fila. (se a fila não estiver vazia)
+            - Iremos copiar esse elemento para um local indicado pelo usuário.
+            - Acertar o valor do campo inicio
+            - Eventualmente acertar o valor do campo fim.
+
+        bool excluirElementoFila(FILA* f, REGISTRO* reg) {
+            if(f->inicio == NULL) return false;         // verifica se a fila e vazia
+            *reg = f->inicio->reg;                      // Vá até o primeiro nó, pegue o registro dele e copie para a variável apontada por reg
+            PONT apagar = f->inicio;                    // Agora apagar e inicio apontam para o mesmo nó
+            f->inicio = f->inicio->prox;                // O inicio recebe o prox do nó
+            free(apagar);                               // Libera o nó que está em apagar, que foi criado com malloc
+            if(f->inicio == NULL) f->fim = NULL;        // Sem essa linha, o fim continuaria apontando para memória já liberada.
+            return true;
+        }
+
+
+    Reinicialização:
+
+        -Para reinicializar a fila, precisamos excluir todos os seus elementos e colocar NULL nos campos inicio e fim.
+
+        void reicializarFila(FILA* f) {
+            PONT end = f->inicio;       // ponteiro para percorrer a fila.
+            while(end != NULL){         // enquanto end for diferente de NULL, continue.
+                PONT apagar = end;      // marca o no atual
+                end = end->prox;        // avança para o proximo no
+                free(apagar)            // libera o no marcado
+
+            }
+            f->inicio = NULL;           // alterando o inicio que nao foi alterado como os outros nós
+            f->fim = NULL;              // alterando o fim que nao foi alterado como os outros nós
+        }
