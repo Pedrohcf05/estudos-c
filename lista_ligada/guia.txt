@@ -1,0 +1,276 @@
+Listas ligadas:
+
+    - Para evitar o deslocamento de elementos durante e inserção e exclusão utilizaremos uma lista ligada:
+        - É uma estrutura linear ( cada elemento possui no máximo um sucessor e um predecessor )
+        - A ordem lógico dos elementos ( vista pelo usuário ) não é a mesma ordem física ( ordem ne memoria principal ) dos elementos.
+        - Cada elemento precisa indicar quem é seu sucessor.
+
+    Lista ligada - implementação estática:
+
+        - Lista ligada em implementação estática, porque nossos registros serão armazenados em arranjo criado inicialmente.
+        - Cada elemento da nossa lista terá um campo para indicar a posição ( no arranjo ) de seu sucessor.
+
+        MODELAGEM:
+
+        #include <stdio.h>
+        #include <stdlib.h>
+
+        #define MAX 50
+        #define INVALIDO -1
+
+        typedef int TIPOCHAVE;
+
+        typedef struct{
+            TIPOCHAVE chave;
+            // outros campos...
+
+        } REGISTRO;
+
+        typedef struct{
+            REGISTRO reg;
+            int prox;
+
+        }ELEMENTO;
+
+        typedef struct{
+            ELEMENTO A[MAX];
+            int inicio;
+            int dispo;
+
+        } LISTA;
+
+
+        Inicialização:
+
+            - Para inicializarmos uma lista ligada (implementação estática), precisamos:
+                - Colocar todos os elementos na "lista" de disponíveis.
+                - Acertar a variável dispo.
+                - Acertar a variável inicio ( para indicar que não tem nenhum elemento válido )
+
+            void inicializarLista(LISTA* l) {
+                for(int i = 0; i < MAX -1; i++){
+                    l->A[i].prox = i + 1;       //vá até a lista e acesse o vetor A, pegue o elemento da posição i, dentro desse elemento acesse o campo prox e guarde nele o valor i + 1
+                }
+                l->A[MAX - 1] = INVALIDO;       // marca a posição final como a última
+                l->inicio = INVALIDO;           // indica que a lista está vazia
+                l->dispo = 0;                   // indica que a posição 0 está livre
+            }
+
+
+        Retornar números de elementos:
+
+            - Precisamos percorrer todos os elementos para descobrir quantos são.
+
+        int tamanho(LISTA* l) {
+            int i = l->inicio;      // a variavel recebe o elemento inicial 
+            int tam = 0;
+            while(i != INVALIDO) {  // enquanto i tiver um proximo elemento, continue
+                tam++;              // aumenta 1 no contador de quantidade
+                i = l->A[i].prox;   // avança pro proximo elemento
+            }
+            return tam;
+        }
+
+
+        Exibição/impressão:
+
+            - precisaremos iterar pelos elementos válidos e, por exemplo, imprimir suas chaves.
+
+        void exibirLista(LISTA* l) {
+            int i = l->inicio;                      // a variavel i recebe o elemento inicial
+            printf("Lista: \" ");
+            while(i != INVALIDO) {                  // enquanto i tiver um proximo elemento, continue
+                printf("%i ", l->A[i].reg.chave);   // exibe o valor da chave da posição i 
+                i = l->A[i].prox;                   // avança pro proximo elemento
+            }
+        }
+
+
+        Busca de elemento:
+
+            - Receber uma chave do usuário.
+            - Retornar a posição em que este elemento se encontra no arranjo ( caso seja encontrado ).
+            - Retornar invalido caso não haja um registro com essa chave na lista.
+
+
+        Inserção de um elemento:
+
+            - O usuário passa como parametro um registro a ser inserido na lista.
+
+                - Realizaremos a inserção ordenada pelo valor da chave do registro e não permitiremos a inserção de elementos repetidos.
+                - Na inserção precisamos identificar entre quais elementos o novo elemento será inserido.
+                - O novo elemento será inserido no lugar do primeiro que estiver na lista de disponíveis.
+
+
+        Exclusão de um elemento:
+
+            - O usuário passa a chave do elemento que ele quer excluir.
+                
+                - Se houver um elemento com esta chave na lista, “exclui este elemento” da lista de elementos válidos e o insere na lista de disponíveis.
+                - Adicionalmente, acerta os “ponteiros” envolvidos e retorna true.
+                - Caso contrário, retorne false.
+
+        
+        Reinicialização:
+
+            - Para reinicializar a lista, basta chamar a função Inicialização ou executar os mesmos comando dela.
+
+            void reinicializarLista(LISTA* l) {
+                inicializarLista(l);
+            }
+
+
+
+    Lista ligada - implementação dinâmica:
+    
+        - Alocaremos e desalocaremos memória dinâmicamente para os elementos sob demanda.
+        - Para cada elemento da nossa lita terá um ponteiro para indeicar seu sucessor.
+
+        MODELAGEM:
+
+        #include <stdio.h>
+        #include <stdlib.h>
+
+        #define true 1
+        #define false 0
+
+        typedef int bool;
+
+        typedef int TIPOCHAVE;
+
+        typedef struct {
+            TIPOCHAVE chave;
+            // outros campos...
+        } REGISTRO;
+
+        typedef struct aux {
+            REGISTRO reg;
+            struct aux* prox;
+        } ELEMENTO;
+
+        typedef ELEMENTO* PONT;
+
+        typedef struct {
+            PONT inicio;
+        } LISTA;
+
+
+        Inicialização:
+
+            - Colocar o valor NULL na variavel inicio.
+
+            void inicializarLista(LISTA* l) {
+                l->inicio = NULL;
+
+            }
+
+
+        Retornar número de elementos:
+
+            - Precisamos percorrer todos os elementos para contar quantos são.
+
+            int tamanho(LISTA* l) {
+                PONT end = l->inicio;
+                if(end == NULL ) return false;
+                int tam = 0;
+                while(end != NULL) {
+                    tam++;
+                    end = end.prox;
+                }
+                return tam;
+            }
+
+
+        Exibição\impressão:
+
+            - precisaremos iterar pelos elementos e, por exemplo, imprimir suas chaves.
+
+            void exibirLista(LISTA* l) {
+                PONT end = l->inicio;
+                printf("Lista: \" ");
+                while(end != NULL) {
+                    printf("%i ", end->reg.chave);
+                    end = end->prox;
+                }
+                printf("\"\n");
+            }
+
+
+        Busca de elemento:
+
+            - Receber uma chave do usuário.
+            - Receber o endereço em que este elemento se encontra no arranjo (caso seja encontrado).
+            - Retornar NULL caso não haja um registro com essa chave na lista.
+
+
+        Inserção de elemento na lista:
+
+            - O usuário passa como parametro um registro a ser inserido na lista.
+
+                - Realizaremos a inserção ordenada pelo valor da chave do registro passado e não permitiremos a inserção de elementos repetidos.
+                - Na inserção precisamos identificar entre quais elementos o novo elemento será inserido.
+                - Alocaremos memória para o novo elemento.
+                - Precisamos saber quem será o predecessor do elemento.
+
+            bool insere(LISTA* l, REGISTRO reg, int pos) {
+                if(pos < 0 || pos > tamanho(l)) return false;   // validar posição
+                PONT novo = (PONT) malloc(sizeof(ELEMENTO));     // alocando memoria para o novo elemento
+                if(novo == NULL) return false;
+                novo->reg = reg;                                // o registro é copiado para dentro do elemento
+                int i; 
+                PONT p;
+                if(pos == 0) {
+                    novo->prox = l->inicio;                     // o novo elemento aponta para o primeiro
+                    l->inicio = novo;                           // inicio passa a apontar para o novo
+                }else{
+                    p = l->inicio;                              // p recebe o endereço do inicio
+                    for(i = 0; i < pos -1; i++){                // leva p até o endereço anterior ao que queremos colocar o novo elemento
+                        p = p->prox;                            // não altera a lista, só move a variavel p
+                    }
+                    novo->prox = p->prox;                       // o novo aponta para o sucessor
+                    p->prox = novo;                             // o anterior aponta para o novo
+                }
+                return true;
+            }
+
+
+        Exclusão de um elemento:
+
+            - O usuário passa a chave do elemento que ele quer excluir.
+
+                - Se houver um elemento com esta chave na lista, exclui este elemento da lista de elementos, acerta os ponteiros envolvidos e retorna true.
+                - Caso contrário, retorna false.
+                - Para esta função precisamos saber quem é o predecessor do elemento a ser excluído.
+
+            bool exclui(LISTA* l, ins pos) {
+                if(pos < 0 || pos > tamanho(l) - 1) return false;
+                PONT p;
+                PONT apagar;
+                int i;
+                if(pos == 0) {
+                    apagar = l->inicio;         // o ponteiro auxiliar que será utilizado para excluir recebe o endereço do elemento inicial
+                    l->inicio = apagar->prox;   // o elemento inicial passa a apontar para ninguem
+                }else {
+                    p = l->inicio;              // p recebe o endereço do inicio
+                    for(i = 0; i < pos - 1; i++) p = p->prox;   // leva p até o endereço anterior ao que queremos excluir
+                    apagar = p->prox;           // apagar recebe o endereço do elemento a ser excluído
+                    p->prox = apagar->prox;     // p recebe o endereço do sucessor do elemento excluído
+                }
+                free(apagar);                   // libera a memoria do elemento excluído
+                return true;
+            }
+
+
+        Reinicialização:
+
+            - Para reinicializar a estrutura, precisamos excluir todos os seus elementos e mudar o campo inicio para NULL.
+
+            void reinicializarLista(LISTA* l) {
+                PONT end = l->inicio;       // Ponteiro auxiliar que recebe o endereço do elemento inicial
+                while(end != NULL) {        // enquanto end nao for o ultimo elemento, continue
+                    PONT apagar = end;      // Ponteiro auxiliar que recebe o elemento que será excluído
+                    end = end->prox;        // avança para o proximo elemento
+                    free(apagar);           // libera memoria do elemento excluido
+                }
+                l->inicio = NULL;           // apos apagar tudo, inicio recebe NULL
+            }
